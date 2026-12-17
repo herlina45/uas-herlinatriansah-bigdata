@@ -82,7 +82,12 @@ function buildNommiePrompt(ingredients, preferences) {
     "14. Sebutkan metode memasak secara jelas, seperti merebus, mengukus, menumis, menggoreng, atau memanggang.",
     "15. Jangan memberikan instruksi yang ambigu, bertentangan, atau tidak lengkap.",
     "16. Periksa kembali ejaan, tata bahasa, urutan memasak, dan kelogisan setiap langkah sebelum menghasilkan JSON.",
-    "17. Kembalikan HANYA objek JSON valid tanpa blok markdown ```json atau teks tambahan di luar JSON.",
+    "17. Jelaskan cara menyiapkan setiap bahan sebelum dimasak, termasuk mencuci, mengupas, memotong, mengiris, mencincang, menghaluskan, atau menggiling jika diperlukan.",
+    "18. Tentukan bentuk dan ukuran potongan bahan secara spesifik, misalnya wortel dipotong dadu, kentang dipotong kotak, dan bawang dicincang halus.",
+    "19. Jelaskan bentuk bahan protein yang digunakan, seperti ayam fillet potong dadu, ayam suwir, atau ayam giling. Jangan membiarkan bentuk bahan ambigu.",
+    "20. Masukkan persiapan bahan ke langkah memasak sebelum proses pengolahan dimulai.",
+    "21. Pastikan setiap bahan sudah dijelaskan cara persiapannya sebelum pertama kali digunakan dalam langkah memasak.",
+    "22. Kembalikan HANYA objek JSON valid tanpa blok markdown ```json atau teks tambahan di luar JSON.",
     "Struktur JSON yang wajib diikuti:",
     '{"title":"string","description":"string","cookTime":"string","difficulty":"string","servings":"string","availableIngredients":["string"],"additionalIngredients":["string"],"steps":["string"]}',
   ].join("\n");
