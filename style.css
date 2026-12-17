@@ -1,16 +1,16 @@
 :root {
-  --matcha-green: #dce8d2;
-  --sage-green: #a8b99a;
-  --strawberry-pink: #f5c6c9;
-  --strawberry-soft: #ebd2d4;
-  --cream: #fff3e8;
-  --bg-calmer: #f7efe6;
-  --dark-green: #506b4a;
-  --soft-brown: #806f65;
-  --surface: #fdfbf8;
-  --border-soft: #e5d9ce;
-  --text-main: #4a3f39;
-  --text-muted: #806f65;
+  --matcha-green: #e3e8dc;
+  --sage-green: #b8c0ae;
+  --strawberry-pink: #e8cbcd;
+  --strawberry-soft: #e9dcdd;
+  --cream: #f5f1e9;
+  --bg-calmer: #eeece5;
+  --dark-green: #596653;
+  --soft-brown: #81766d;
+  --surface: #faf9f5;
+  --border-soft: #dddcd3;
+  --text-main: #494943;
+  --text-muted: #77766d;
   --error-color: #a84a52;
   --radius-lg: 24px;
   --radius-md: 16px;
@@ -32,7 +32,7 @@ body {
     BlinkMacSystemFont,
     Roboto,
     sans-serif;
-  background: linear-gradient(180deg, var(--bg-calmer) 0%, #f2eae0 100%);
+  background: linear-gradient(180deg, var(--bg-calmer) 0%, #e8e6de 100%);
   color: var(--text-main);
   line-height: 1.6;
   min-height: 100vh;
@@ -343,7 +343,7 @@ body {
 }
 
 .btn-secondary:hover {
-  background-color: #DFC0C3;
+  background-color: #dfc0c3;
 }
 
 .btn-ghost {
@@ -453,7 +453,7 @@ body {
 }
 
 .box-panel.highlight-pink {
-  background-color: #FCF7F6;
+  background-color: #fcf7f6;
   border-color: var(--strawberry-soft);
 }
 
