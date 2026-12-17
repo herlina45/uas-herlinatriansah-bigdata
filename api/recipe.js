@@ -5,7 +5,7 @@ const ALLOWED_COOK_TIMES = [
   "kurang dari 15 menit",
   "15–30 menit",
   "15-30 menit",
-  "lebih dari 30 menit"
+  "lebih dari 30 menit",
 ];
 
 const ALLOWED_DIFFICULTIES = ["Easy", "Medium", "Hard"];
@@ -69,9 +69,22 @@ function buildNommiePrompt(ingredients, preferences) {
     "1. Jangan pernah mengklaim semua bahan sudah tersedia jika resep membutuhkan bahan tambahan.",
     "2. Pisahkan secara jelas bahan yang sudah dimiliki pengguna ('availableIngredients') dan bahan tambahan yang belum dimiliki ('additionalIngredients').",
     "3. Jika resep bisa dibuat hanya dengan bahan yang sudah dimiliki, isi 'additionalIngredients' dengan array kosong [] dan jelaskan di deskripsi atau langkah bahwa tidak ada bahan tambahan yang diperlukan.",
-    "4. Kembalikan HANYA objek JSON valid tanpa blok markdown ```json atau teks tambahan di luar JSON.",
+    "4. Setiap bahan yang digunakan dalam 'steps' WAJIB tercantum dalam 'availableIngredients' atau 'additionalIngredients'.",
+    "5. Jangan menggunakan bahan tambahan yang tidak tercantum dalam kedua daftar tersebut, termasuk minyak, garam, gula, merica, air, saus, dan bahan pelengkap lainnya.",
+    "6. Jika langkah memasak membutuhkan bahan yang belum dimiliki pengguna, bahan tersebut WAJIB dimasukkan ke 'additionalIngredients'.",
+    "7. Pastikan seluruh bahan dalam daftar konsisten dengan bahan yang disebutkan dalam langkah memasak. Jangan menganggap bumbu dasar otomatis tersedia.",
+    "8. Setiap bahan WAJIB disertai takaran atau jumlah yang jelas, seperti gram, kg, ml, liter, buah, siung, sendok makan (sdm), atau sendok teh (sdt).",
+    "9. Tentukan takaran berdasarkan jumlah porsi (servings) yang diminta pengguna.",
+    "10. Gunakan takaran yang realistis dan sesuai dengan jenis resep. Hindari takaran yang terlalu ambigu seperti 'secukupnya' atau 'sedikit'.",
+    "11. Takaran wajib dicantumkan pada 'availableIngredients' maupun 'additionalIngredients'.",
+    "12. Gunakan Bahasa Indonesia yang baku, alami, dan mudah dipahami. Jangan membuat kata yang tidak lazim atau salah eja.",
+    "13. Setiap langkah memasak harus menjelaskan tindakan yang masuk akal dan dapat dilakukan di dapur.",
+    "14. Sebutkan metode memasak secara jelas, seperti merebus, mengukus, menumis, menggoreng, atau memanggang.",
+    "15. Jangan memberikan instruksi yang ambigu, bertentangan, atau tidak lengkap.",
+    "16. Periksa kembali ejaan, tata bahasa, urutan memasak, dan kelogisan setiap langkah sebelum menghasilkan JSON.",
+    "17. Kembalikan HANYA objek JSON valid tanpa blok markdown ```json atau teks tambahan di luar JSON.",
     "Struktur JSON yang wajib diikuti:",
-    '{"title":"string","description":"string","cookTime":"string","difficulty":"string","servings":"string","availableIngredients":["string"],"additionalIngredients":["string"],"steps":["string"]}'
+    '{"title":"string","description":"string","cookTime":"string","difficulty":"string","servings":"string","availableIngredients":["string"],"additionalIngredients":["string"],"steps":["string"]}',
   ].join("\n");
 
   const userPrompt = [
@@ -79,7 +92,7 @@ function buildNommiePrompt(ingredients, preferences) {
     `Preferensi waktu memasak: ${preferences.cookTime}`,
     `Preferensi tingkat kesulitan: ${preferences.difficulty}`,
     `Jumlah porsi: ${preferences.servings} porsi`,
-    "Buatkan rekomendasi resep yang paling sesuai dengan data di atas."
+    "Buatkan rekomendasi resep yang paling sesuai dengan data di atas.",
   ].join("\n");
 
   return { systemPrompt, userPrompt };
@@ -94,7 +107,10 @@ function extractJsonFromText(content) {
 
   // Bersihkan jika model tetap membungkus hasil dengan ```json ... ```
   if (text.startsWith("```")) {
-    text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    text = text
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
   }
 
   try {
@@ -160,7 +176,7 @@ function normalizeRecipePayload(parsed, fallbackIngredients, preferences) {
     servings,
     availableIngredients,
     additionalIngredients,
-    steps
+    steps,
   };
 }
 
@@ -168,7 +184,7 @@ module.exports = async function handler(req, res) {
   // Hanya izinkan metode POST
   if (req.method !== "POST") {
     return res.status(405).json({
-      error: "Metode request tidak diizinkan. Gunakan POST."
+      error: "Metode request tidak diizinkan. Gunakan POST.",
     });
   }
 
@@ -176,7 +192,7 @@ module.exports = async function handler(req, res) {
   if (!apiKey || !apiKey.trim()) {
     return res.status(500).json({
       error:
-        "Konfigurasi OPENROUTER_API_KEY belum tersedia di server. Periksa environment variable kamu."
+        "Konfigurasi OPENROUTER_API_KEY belum tersedia di server. Periksa environment variable kamu.",
     });
   }
 
@@ -192,28 +208,28 @@ module.exports = async function handler(req, res) {
       body = JSON.parse(body);
     } catch {
       return res.status(400).json({
-        error: "Format data JSON pada request tidak valid."
+        error: "Format data JSON pada request tidak valid.",
       });
     }
   }
 
   if (!body || typeof body !== "object") {
     return res.status(400).json({
-      error: "Body request tidak boleh kosong."
+      error: "Body request tidak boleh kosong.",
     });
   }
 
   const ingredients = sanitizeIngredients(body.ingredients);
   if (ingredients.length === 0) {
     return res.status(400).json({
-      error: "Masukkan minimal satu bahan makanan yang valid."
+      error: "Masukkan minimal satu bahan makanan yang valid.",
     });
   }
 
   const preferences = normalizePreferences(body.preferences);
   const { systemPrompt, userPrompt } = buildNommiePrompt(
     ingredients,
-    preferences
+    preferences,
   );
 
   try {
@@ -223,23 +239,23 @@ module.exports = async function handler(req, res) {
         Authorization: `Bearer ${apiKey.trim()}`,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://nommie-app.vercel.app",
-        "X-Title": "Nommie"
+        "X-Title": "Nommie",
       },
       body: JSON.stringify({
         model,
         temperature: 0.7,
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ]
-      })
+          { role: "user", content: userPrompt },
+        ],
+      }),
     });
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => "");
       return res.status(response.status).json({
         error: `Gagal menghubungi OpenRouter API (status ${response.status}).`,
-        detail: errorText.slice(0, 300)
+        detail: errorText.slice(0, 300),
       });
     }
 
@@ -251,13 +267,13 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       recipe,
-      modelUsed: data?.model || model
+      modelUsed: data?.model || model,
     });
   } catch (err) {
     return res.status(502).json({
       error:
         err?.message ||
-        "Terjadi gangguan jaringan atau respons AI tidak dapat diproses."
+        "Terjadi gangguan jaringan atau respons AI tidak dapat diproses.",
     });
   }
 };
